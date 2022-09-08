@@ -9,7 +9,7 @@ NISPORT 3551
 ```
 
 - Telegraf:
-```
+```toml
 [agent]
   interval = "30s"
 [[outputs.influxdb_v2]]
@@ -33,7 +33,7 @@ NISPORT 3551
 ```
 
 InfluxDB downsample task:
-```
+```flux
 import "influxdata/influxdb/schema"
 import "types"
 import "date"
@@ -45,21 +45,17 @@ rangeEnd = date.sub(d: -7d, from: now())
 rangeStart = date.sub(d: task.every, from: rangeEnd)
 aggWindow = 1h
 destBucket = "telegraf_ds"
-destOrg = "Sage inc"
+destOrg = "{influxOrg}"
 
-data =
-    from(bucket: sourceBucket)
+data = from(bucket: sourceBucket)
         |> range(start: rangeStart, stop: rangeEnd)
         |> filter(fn: (r) => r["_measurement"] == "apcupsd")
 
-// |> group(columns: ["_field"])
-nonNumericData =
-    data
+nonNumericData = data
         |> filter(fn: (r) => types.isType(v: r._value, type: "string") or types.isType(v: r._value, type: "bool"))
         |> aggregateWindow(every: aggWindow, fn: last, createEmpty: false)
 
-numericData =
-    data
+numericData = data
         |> filter(fn: (r) => types.isType(v: r._value, type: "int") or types.isType(v: r._value, type: "float"))
         |> aggregateWindow(every: aggWindow, fn: mean, createEmpty: false)
 

@@ -33,6 +33,7 @@ NISPORT 3551
 ```
 
 InfluxDB downsample task:
+Original bucket should have data retention set to 7 days, if you want to change it chage it everywhere.
 ```flux
 import "influxdata/influxdb/schema"
 import "types"

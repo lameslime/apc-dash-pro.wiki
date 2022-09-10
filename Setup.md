@@ -61,7 +61,5 @@ numericData = data
         |> aggregateWindow(every: aggWindow, fn: mean, createEmpty: false)
 
 union(tables: [nonNumericData, numericData])
-    //     |> schema.fieldsAsCols()
-    //     |> yield()
     |> to(bucket: destBucket, org: destOrg)
 ```

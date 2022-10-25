@@ -42,24 +42,30 @@ import "date"
 option task = {name: "Telegraf Down Daily", every: 1d}
 
 sourceBucket = "telegraf"
-rangeEnd = date.sub(d: -7d, from: now())
+rangeEnd = date.sub(d: 7d, from: now())
 rangeStart = date.sub(d: task.every, from: rangeEnd)
 aggWindow = 1h
 destBucket = "telegraf_ds"
-destOrg = "{influxOrg}"
+destOrg = "Sage inc"
 
-data = from(bucket: sourceBucket)
+data =
+    from(bucket: sourceBucket)
         |> range(start: rangeStart, stop: rangeEnd)
         |> filter(fn: (r) => r["_measurement"] == "apcupsd")
 
-nonNumericData = data
+// |> group(columns: ["_field"])
+nonNumericData =
+    data
         |> filter(fn: (r) => types.isType(v: r._value, type: "string") or types.isType(v: r._value, type: "bool"))
         |> aggregateWindow(every: aggWindow, fn: last, createEmpty: false)
 
-numericData = data
+numericData =
+    data
         |> filter(fn: (r) => types.isType(v: r._value, type: "int") or types.isType(v: r._value, type: "float"))
         |> aggregateWindow(every: aggWindow, fn: mean, createEmpty: false)
 
 union(tables: [nonNumericData, numericData])
+    //     |> schema.fieldsAsCols()
+    //     |> yield()
     |> to(bucket: destBucket, org: destOrg)
 ```
